@@ -15,6 +15,13 @@
       "when": 1795963748111,
       "tag": "0001_restrict_site_settings_read",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795969717920,
+      "tag": "0002_project_submission_fields",
+      "breakpoints": true
     }
   ]
 }

@@ -149,35 +149,47 @@ export type Database = {
       }
       projects: {
         Row: {
+          acknowledged: boolean
+          acknowledged_at: string | null
           created_at: string
           demo_url: string | null
           description: string
           files: Json
           id: string
+          registration_code: string | null
           registration_id: string
           status: string
+          submitted_at: string
           title: string
           video_url: string | null
         }
         Insert: {
+          acknowledged?: boolean
+          acknowledged_at?: string | null
           created_at?: string
           demo_url?: string | null
           description: string
           files?: Json
           id?: string
+          registration_code?: string | null
           registration_id: string
           status?: string
+          submitted_at?: string
           title: string
           video_url?: string | null
         }
         Update: {
+          acknowledged?: boolean
+          acknowledged_at?: string | null
           created_at?: string
           demo_url?: string | null
           description?: string
           files?: Json
           id?: string
+          registration_code?: string | null
           registration_id?: string
           status?: string
+          submitted_at?: string
           title?: string
           video_url?: string | null
         }
