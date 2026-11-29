@@ -24,7 +24,7 @@ export const Route = createFileRoute("/submit")({
 
 type Team = { code: string; leaderName: string; partnerName: string; college: string; partnerCollege: string; title: string };
 type Receipt = { code: string; leaderName: string; partnerName: string; title: string; submittedAt: string; fileCount: number };
-type Picked = { id: string; file: File; progress: number; error?: string };
+type Picked = { id: string; file: File; progress: number; error?: string | undefined };
 
 const fmtSize = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 const fmtDate = (iso: string) => new Date(iso).toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" });
