@@ -8,6 +8,13 @@
       "when": 1795962926687,
       "tag": "0000_appathon_core_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795963748111,
+      "tag": "0001_restrict_site_settings_read",
+      "breakpoints": true
     }
   ]
 }
