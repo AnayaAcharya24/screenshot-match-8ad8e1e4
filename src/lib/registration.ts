@@ -74,9 +74,35 @@ export const ACCEPTED_EXT = ["pdf", "doc", "docx", "ppt", "pptx", "zip", "png", 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_FILES = 5;
 
-export function fileProblem(name: string, size: number): string | null {
-  const ext = name.split(".").pop()?.toLowerCase() ?? "";
+export const EXT_MIME: Record<(typeof ACCEPTED_EXT)[number], readonly string[]> = {
+  pdf: ["application/pdf"],
+  doc: ["application/msword"],
+  docx: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+  ppt: ["application/vnd.ms-powerpoint"],
+  pptx: ["application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+  zip: ["application/zip", "application/x-zip-compressed", "application/x-zip", "multipart/x-zip"],
+  png: ["image/png"],
+  jpg: ["image/jpeg"],
+  jpeg: ["image/jpeg"],
+  mp4: ["video/mp4"],
+  mov: ["video/quicktime"],
+};
+
+export function fileExt(name: string): string {
+  return name.includes(".") ? (name.split(".").pop()?.toLowerCase() ?? "") : "";
+}
+
+/** The content type a file is stored with, taken from its extension. */
+export function storedMime(name: string): string {
+  return EXT_MIME[fileExt(name) as keyof typeof EXT_MIME]?.[0] ?? "application/octet-stream";
+}
+
+/** Problem with a file, or null. An empty browser-reported type is allowed; a mismatched one is not. */
+export function fileProblem(name: string, size: number, type = ""): string | null {
+  const ext = fileExt(name);
   if (!(ACCEPTED_EXT as readonly string[]).includes(ext)) return `${name}: this file type is not accepted`;
+  const mimes = EXT_MIME[ext as keyof typeof EXT_MIME];
+  if (type && !mimes.includes(type.toLowerCase())) return `${name}: the file contents don't match a .${ext} file`;
   if (size > MAX_FILE_BYTES) return `${name}: larger than 10 MB`;
   if (size <= 0) return `${name}: the file is empty`;
   return null;
@@ -86,6 +112,16 @@ export const fileMetaSchema = z.object({
   name: z.string().min(1).max(200),
   size: z.number().int().positive().max(MAX_FILE_BYTES),
   type: z.string().max(120),
+});
+
+export const codeSchema = z.object({
+  code: z.string().trim().toUpperCase().regex(/^APX-[A-Z0-9]{6}$/, "Registration ID looks like APX-XXXXXX"),
+});
+
+export const finalSubmissionSchema = codeSchema.extend({
+  demo: optionalUrl,
+  acknowledged: z.literal(true, { message: "Please confirm these are your final project materials" }),
+  files: z.array(fileMetaSchema.extend({ path: z.string().min(1).max(400) })).min(1, "Add at least one project file").max(MAX_FILES, `Up to ${MAX_FILES} files`),
 });
 
 export const submissionSchema = z.object({

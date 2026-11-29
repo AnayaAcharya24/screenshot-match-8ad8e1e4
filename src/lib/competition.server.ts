@@ -85,3 +85,32 @@ export async function findTeam(code: string, email: string): Promise<VerifiedTea
   const { count } = await supabaseAdmin.from("projects").select("id", { count: "exact", head: true }).eq("registration_id", data.id);
   return { id: data.id, code: data.registration_code, title: data.project_title, leaderName: data.leader_name, partnerName: data.partner_name, alreadySubmitted: (count ?? 0) > 0 };
 }
+
+export type TeamByCode = { id: string; code: string; title: string; description: string; leaderName: string; partnerName: string; college: string; partnerCollege: string; submittedAt: string | null; fileCount: number };
+
+export async function findTeamByCode(code: string): Promise<TeamByCode | null> {
+  const { data, error } = await supabaseAdmin
+    .from("registrations")
+    .select("id, registration_code, project_title, project_description, leader_name, partner_name, leader_college, partner_college, status")
+    .eq("registration_code", code)
+    .maybeSingle();
+  if (error) throw new Error("Lookup failed");
+  if (!data || data.status === "withdrawn" || data.status === "disqualified") return null;
+  const { data: proj } = await supabaseAdmin.from("projects").select("submitted_at, files").eq("registration_id", data.id).maybeSingle();
+  return {
+    id: data.id, code: data.registration_code, title: data.project_title, description: data.project_description,
+    leaderName: data.leader_name, partnerName: data.partner_name, college: data.leader_college, partnerCollege: data.partner_college,
+    submittedAt: proj?.submitted_at ?? null, fileCount: Array.isArray(proj?.files) ? proj.files.length : 0,
+  };
+}
+
+const hits = new Map<string, number[]>();
+/** Simple per-instance sliding-window limiter. Returns true when the caller is over the limit. */
+export function rateLimited(key: string, max: number, windowMs: number): boolean {
+  const now = Date.now();
+  const list = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
+  list.push(now);
+  hits.set(key, list);
+  if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => now - t < windowMs)) hits.delete(k);
+  return list.length > max;
+}

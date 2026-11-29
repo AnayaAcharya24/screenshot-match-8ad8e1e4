@@ -32,7 +32,7 @@ export function Footer() {
             <span className="font-medium text-purple-soft">Organising institution:</span> To be announced.
           </p>
           <p className="mt-2 max-w-sm text-sm text-ink-foreground/60">
-            Dates, venue, prizes and contact details will be published here once confirmed.
+            Dates, venue, prizes and contact details are published here as soon as they are confirmed.
           </p>
           <p className="mt-6 font-hand text-2xl text-purple-soft">Idea → Application → Impact → Recognition</p>
         </div>
